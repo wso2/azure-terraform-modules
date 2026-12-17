@@ -44,6 +44,35 @@ variable "public_network_access_enabled" {
   type        = bool
 }
 
+variable "admin_enabled" {
+  description = "Enable the admin user (shared push/pull credential). Default true preserves prior behaviour; set false to force AAD / managed-identity auth only."
+  type        = bool
+  default     = true
+}
+
+variable "data_endpoint_enabled" {
+  description = "Required when geo-replicas are consumed over Private Endpoint — each replica gets its own data-endpoint subresource."
+  type        = bool
+  default     = false
+}
+
+variable "network_rule_bypass_option" {
+  description = "Allow trusted Microsoft services to bypass network_rule_set. \"None\" or \"AzureServices\"."
+  type        = string
+  default     = "AzureServices"
+
+  validation {
+    condition     = contains(["None", "AzureServices"], var.network_rule_bypass_option)
+    error_message = "network_rule_bypass_option must be \"None\" or \"AzureServices\"."
+  }
+}
+
+variable "global_endpoint_routing_enabled" {
+  description = "Per-replica flag required on recent azurerm provider versions (>=5.x). Leaves routing on all replicas globally (prior default); set false to keep traffic regional."
+  type        = bool
+  default     = true
+}
+
 variable "network_rule_set_default_action" {
   default     = "Allow"
   description = "The default action of the network rule set."

@@ -23,3 +23,9 @@ variable "principal_id" {
   description = "Azure AD principal ID to assign role"
   type        = string
 }
+
+variable "skip_service_principal_aad_check" {
+  description = "Skip the AAD check on the principal. Set true for freshly-created UAI / kubelet identities to avoid transient Graph replication failures on first apply."
+  type        = bool
+  default     = false
+}

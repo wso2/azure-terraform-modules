@@ -148,3 +148,13 @@ variable "public_network_access_enabled" {
   description = "Enable or disable public network access to the PostgreSQL Server"
   type        = bool
 }
+
+variable "authentication" {
+  description = "Optional authentication block. Required to turn on Entra sign-in (active_directory_auth_enabled = true). tenant_id is required when AD auth is enabled."
+  type = object({
+    active_directory_auth_enabled = bool
+    password_auth_enabled         = bool
+    tenant_id                     = string
+  })
+  default = null
+}
