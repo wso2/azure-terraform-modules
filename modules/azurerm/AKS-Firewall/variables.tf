@@ -92,8 +92,9 @@ variable "aks_admin_username" {
 }
 
 variable "aks_public_ssh_key_path" {
-  description = "Public ssh key path for AKS"
+  description = "Public SSH key path for AKS. Ignored when enable_linux_profile_ssh = false (default empty makes the input optional for that case)."
   type        = string
+  default     = ""
 }
 
 variable "aks_admin_group_object_ids" {
@@ -356,4 +357,67 @@ variable "cost_analysis_enabled" {
   description = "Enable cost analysis"
   type        = bool
   default     = false
+}
+
+# --- Added inputs (all default-preserving) ----------------------------------
+# All defaults match the previously hardcoded behaviour, so existing callers
+# plan no diff. Opt in to the new capabilities per-caller.
+
+variable "local_account_disabled" {
+  description = "True = Entra + AKS RBAC only; no local admin kubeconfig. Default false preserves prior behaviour."
+  type        = bool
+  default     = false
+}
+
+variable "enable_linux_profile_ssh" {
+  description = "When true (default), cluster gets linux_profile with the SSH key at aks_public_ssh_key_path. Set false to skip the block entirely (e.g. local accounts disabled, Entra-only)."
+  type        = bool
+  default     = true
+}
+
+variable "enable_oms_agent" {
+  description = "When true (default), attaches oms_agent to log_analytics_workspace_id. Set false when diagnostics are instrumented from a separate layer."
+  type        = bool
+  default     = true
+}
+
+variable "network_plugin" {
+  description = "AKS CNI. \"azure\" (default — preserves prior behaviour), \"kubenet\", or \"none\" for BYO CNI (e.g. BYO Cilium via a follow-on helm_release)."
+  type        = string
+  default     = "azure"
+
+  validation {
+    condition     = contains(["azure", "kubenet", "none"], var.network_plugin)
+    error_message = "network_plugin must be \"azure\", \"kubenet\" or \"none\"."
+  }
+}
+
+variable "network_plugin_mode" {
+  description = "Azure CNI mode. \"overlay\" for Azure CNI Overlay; null for classic pod-per-node-IP. Ignored when network_plugin = \"none\"."
+  type        = string
+  default     = null
+}
+
+variable "network_policy" {
+  description = "Network policy engine. \"calico\" preserves prior behaviour. Ignored when network_plugin = \"none\" (BYO CNI handles its own policy)."
+  type        = string
+  default     = "calico"
+}
+
+variable "pod_cidr" {
+  description = "Pod CIDR. Ignored when network_plugin = \"none\" (BYO CNI handles IPAM)."
+  type        = string
+  default     = null
+}
+
+variable "default_node_pool_temporary_name_for_rotation" {
+  description = "Temporary pool name for in-place vm_size / zones rotation. <= 12 chars."
+  type        = string
+  default     = null
+}
+
+variable "default_node_pool_capacity_reservation_group_id" {
+  description = "Capacity Reservation Group ID the default pool draws from. Null = on-demand."
+  type        = string
+  default     = null
 }

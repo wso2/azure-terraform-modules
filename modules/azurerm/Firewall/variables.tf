@@ -70,3 +70,9 @@ variable "private_endpoint_network_policies" {
   description = "Enable or Disable network policies for the private endpoint on the subnet. Possible values are Disabled, Enabled, NetworkSecurityGroupEnabled and RouteTableEnabled"
   type        = string
 }
+
+variable "firewall_policy_id" {
+  description = "Attach a modern azurerm_firewall_policy. Null (default) preserves classic-mode behaviour where rules attach via azurerm_firewall_*_rule_collection resources."
+  type        = string
+  default     = null
+}

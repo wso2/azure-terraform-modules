@@ -80,7 +80,13 @@ variable "nsg_abbreviation" {
 }
 
 variable "subnet_abbreviation" {
-  description = "The abbreviation of the resource name."
+  description = "Resource name prefix. Default \"snet\" preserves prior behaviour. Pass \"\" to skip the prefix (for Azure-mandated subnet names: AzureFirewallSubnet, AzureBastionSubnet, GatewaySubnet)."
   type        = string
   default     = "snet"
+}
+
+variable "create_nsg" {
+  description = "Create an NSG and associate it with the subnet. Default true preserves prior behaviour. Set false for Azure-mandated subnets that reject NSG association (AzureFirewallSubnet, GatewaySubnet)."
+  type        = bool
+  default     = true
 }

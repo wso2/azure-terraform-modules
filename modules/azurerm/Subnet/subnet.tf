@@ -10,7 +10,10 @@
 # --------------------------------------------------------------------------------------
 
 resource "azurerm_subnet" "subnet" {
-  name                                          = join("-", [var.subnet_abbreviation, var.subnet_name])
+  # compact() so subnet_abbreviation = "" yields just subnet_name (e.g.
+  # Azure-mandated names like AzureFirewallSubnet, AzureBastionSubnet).
+  # Default "snet" preserves prior behaviour.
+  name                                          = join("-", compact([var.subnet_abbreviation, var.subnet_name]))
   resource_group_name                           = var.resource_group_name
   virtual_network_name                          = var.virtual_network_name
   address_prefixes                              = var.address_prefix
