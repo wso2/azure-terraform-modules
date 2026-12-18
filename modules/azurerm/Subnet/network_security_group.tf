@@ -25,3 +25,15 @@ resource "azurerm_subnet_network_security_group_association" "network_security_g
   subnet_id                 = azurerm_subnet.subnet.id
   network_security_group_id = azurerm_network_security_group.network_security_group[0].id
 }
+
+# Terraform moves the existing NSG + association to [0] automatically; the
+# moved blocks just make the refactor explicit for readers.
+moved {
+  from = azurerm_network_security_group.network_security_group
+  to   = azurerm_network_security_group.network_security_group[0]
+}
+
+moved {
+  from = azurerm_subnet_network_security_group_association.network_security_group_association
+  to   = azurerm_subnet_network_security_group_association.network_security_group_association[0]
+}

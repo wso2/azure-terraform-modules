@@ -29,4 +29,16 @@ resource "azurerm_firewall" "azure_firewall" {
       public_ip_address_id = azurerm_public_ip.firewall_public_ip[ip.key].id
     }
   }
+
+  # Additional ip_configurations for caller-owned public IPs (e.g. per-spoke
+  # DNAT ingress IPs created at a higher layer). Lets callers compose rule
+  # collection groups referencing these IPs without a cycle through the
+  # firewall module's outputs.
+  dynamic "ip_configuration" {
+    for_each = var.extra_ip_configurations
+    content {
+      name                 = "fw-ipconfig-${ip_configuration.key}"
+      public_ip_address_id = ip_configuration.value.public_ip_address_id
+    }
+  }
 }
