@@ -31,10 +31,11 @@ variable "tags" {
 
 variable "georeplication_locations" {
   default     = []
-  description = "A list of Azure locations where the Container Registry should be geo-replicated."
+  description = "A list of Azure locations where the Container Registry should be geo-replicated. regional_endpoint_enabled defaults to false (prior behaviour)."
   type = list(object({
-    location    = string
-    zrs_enabled = bool
+    location                  = string
+    zrs_enabled               = bool
+    regional_endpoint_enabled = optional(bool, false)
   }))
 }
 
@@ -65,12 +66,6 @@ variable "network_rule_bypass_option" {
     condition     = contains(["None", "AzureServices"], var.network_rule_bypass_option)
     error_message = "network_rule_bypass_option must be \"None\" or \"AzureServices\"."
   }
-}
-
-variable "global_endpoint_routing_enabled" {
-  description = "Per-replica flag required on recent azurerm provider versions (>=5.x). Leaves routing on all replicas globally (prior default); set false to keep traffic regional."
-  type        = bool
-  default     = true
 }
 
 variable "network_rule_set_default_action" {

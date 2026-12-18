@@ -23,3 +23,11 @@
 hs_err_pid*
 replay_pid*
 .idea/*
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+override.tf
+override.tf.json

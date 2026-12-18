@@ -10,7 +10,7 @@
 # --------------------------------------------------------------------------------------
 
 resource "azurerm_kubernetes_cluster_node_pool" "kubernetes_cluster_node_pool" {
-  name                          = join("", compact([var.node_pool_abbreviation, var.node_pool_name]))
+  name                          = join("", ["aksnp", var.node_pool_name])
   node_count                    = var.node_pool_count
   vm_size                       = var.node_pool_vm_size
   zones                         = var.node_pool_availability_zones

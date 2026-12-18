@@ -24,10 +24,10 @@ resource "azurerm_container_registry" "acr" {
     for_each = var.georeplication_locations
 
     content {
-      location                        = georeplications.value.location
-      zone_redundancy_enabled         = georeplications.value.zrs_enabled
-      global_endpoint_routing_enabled = var.global_endpoint_routing_enabled
-      tags                            = {}
+      location                  = georeplications.value.location
+      zone_redundancy_enabled   = georeplications.value.zrs_enabled
+      regional_endpoint_enabled = georeplications.value.regional_endpoint_enabled
+      tags                      = {}
     }
   }
 

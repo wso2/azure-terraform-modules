@@ -71,9 +71,9 @@ resource "azurerm_firewall_policy_rule_collection_group" "group" {
       dynamic "rule" {
         for_each = application_rule_collection.value.rules
         content {
-          name              = rule.value.name
-          source_addresses  = rule.value.source_addresses
-          destination_fqdns = try(length(rule.value.destination_fqdns), 0) > 0 ? rule.value.destination_fqdns : null
+          name                  = rule.value.name
+          source_addresses      = rule.value.source_addresses
+          destination_fqdns     = try(length(rule.value.destination_fqdns), 0) > 0 ? rule.value.destination_fqdns : null
           destination_fqdn_tags = try(length(rule.value.destination_fqdn_tags), 0) > 0 ? rule.value.destination_fqdn_tags : null
 
           dynamic "protocols" {

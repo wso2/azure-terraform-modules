@@ -117,12 +117,6 @@ variable "node_pool_upgrade_undrainable_node_behavior" {
   type        = string
 }
 
-variable "node_pool_abbreviation" {
-  description = "Prefix joined to node_pool_name. Default \"aksnp\" preserves prior behaviour; pass \"\" to use node_pool_name as-is."
-  type        = string
-  default     = "aksnp"
-}
-
 variable "node_taints" {
   description = "List of Kubernetes taints (e.g. [\"workload=platform:NoSchedule\"]) applied at node registration."
   type        = list(string)
