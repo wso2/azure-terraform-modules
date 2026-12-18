@@ -17,7 +17,6 @@ resource "azurerm_firewall" "azure_firewall" {
   zones               = var.zones
   sku_name            = var.sku_name
   sku_tier            = var.sku_tier
-  firewall_policy_id  = var.firewall_policy_id
 
   dynamic "ip_configuration" {
     for_each = var.public_ip_prefixes
