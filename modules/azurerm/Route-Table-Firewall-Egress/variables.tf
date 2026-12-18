@@ -44,3 +44,9 @@ variable "route_table_abbreviation" {
   type        = string
   default     = "route"
 }
+
+variable "bgp_route_propagation_enabled" {
+  description = "Propagate routes learned via BGP into this table. Default true preserves prior behaviour; set false to defend against future Route Server advertisements."
+  type        = bool
+  default     = true
+}

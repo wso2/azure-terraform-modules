@@ -57,16 +57,36 @@ variable "sku_tier" {
 }
 
 variable "public_ip_prefixes" {
-  description = "Map of public IP prefixes to associate with the Firewall."
+  description = "Map of public IPs to create and attach as firewall ip_configurations. public_ip_prefix_id is optional — null yields a standalone standard Public IP (default); set it when IPs should be drawn from a reserved prefix."
   type = map(object({
     public_ip_name         = string
     fw_ip_association_name = string
-    public_ip_prefix_id    = string
+    public_ip_prefix_id    = optional(string)
   }))
+}
+
+variable "public_ip_zones" {
+  description = "Availability zones for the firewall public IPs. Default [1, 2, 3] preserves prior behaviour; pass [] in regions without zones (e.g. UK West)."
+  type        = list(number)
+  default     = [1, 2, 3]
+}
+
+variable "extra_ip_configurations" {
+  description = "Additional ip_configurations for caller-owned azurerm_public_ips (BYO). Map key -> { public_ip_address_id }. Used when ingress IPs are allocated at a higher layer and referenced from rule collection groups without a cycle through this module's outputs."
+  type = map(object({
+    public_ip_address_id = string
+  }))
+  default = {}
 }
 
 variable "private_endpoint_network_policies" {
   default     = "Disabled"
   description = "Enable or Disable network policies for the private endpoint on the subnet. Possible values are Disabled, Enabled, NetworkSecurityGroupEnabled and RouteTableEnabled"
   type        = string
+}
+
+variable "firewall_policy_id" {
+  description = "Attach a modern azurerm_firewall_policy. Null (default) preserves classic-mode behaviour where rules attach via azurerm_firewall_*_rule_collection resources."
+  type        = string
+  default     = null
 }

@@ -14,17 +14,20 @@ resource "azurerm_container_registry" "acr" {
   resource_group_name           = var.resource_group_name
   location                      = var.location
   sku                           = "Premium"
-  admin_enabled                 = true
+  admin_enabled                 = var.admin_enabled
   public_network_access_enabled = var.public_network_access_enabled
+  data_endpoint_enabled         = var.data_endpoint_enabled
+  network_rule_bypass_option    = var.network_rule_bypass_option
   tags                          = var.tags
 
   dynamic "georeplications" {
     for_each = var.georeplication_locations
 
     content {
-      location                = georeplications.value.location
-      zone_redundancy_enabled = georeplications.value.zrs_enabled
-      tags                    = {}
+      location                  = georeplications.value.location
+      zone_redundancy_enabled   = georeplications.value.zrs_enabled
+      regional_endpoint_enabled = georeplications.value.regional_endpoint_enabled
+      tags                      = {}
     }
   }
 

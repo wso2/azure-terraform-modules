@@ -16,10 +16,10 @@ output "subnet_id" {
 
 output "subnet_nsg_id" {
   depends_on = [azurerm_network_security_group.network_security_group]
-  value      = azurerm_network_security_group.network_security_group.id
+  value      = try(azurerm_network_security_group.network_security_group[0].id, null)
 }
 
 output "subnet_nsg_name" {
   depends_on = [azurerm_network_security_group.network_security_group]
-  value      = azurerm_network_security_group.network_security_group.name
+  value      = try(azurerm_network_security_group.network_security_group[0].name, null)
 }

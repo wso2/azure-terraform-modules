@@ -29,6 +29,7 @@ resource "azurerm_kubernetes_cluster" "aks_cluster" {
   image_cleaner_interval_hours        = var.image_cleaner_interval_hours
   node_os_upgrade_channel             = var.node_os_upgrade_channel
   cost_analysis_enabled               = var.cost_analysis_enabled
+  local_account_disabled              = var.local_account_disabled
   tags                                = var.tags
   depends_on                          = [azurerm_subnet.aks_node_pool_subnet, azurerm_subnet_route_table_association.subnet_rt_association]
 
@@ -51,28 +52,33 @@ resource "azurerm_kubernetes_cluster" "aks_cluster" {
     authorized_ip_ranges = var.api_server_authorized_ip_ranges
   }
 
-  linux_profile {
-    admin_username = var.aks_admin_username
-    ssh_key {
-      key_data = file(var.aks_public_ssh_key_path)
+  dynamic "linux_profile" {
+    for_each = var.enable_linux_profile_ssh ? [1] : []
+    content {
+      admin_username = var.aks_admin_username
+      ssh_key {
+        key_data = file(var.aks_public_ssh_key_path)
+      }
     }
   }
 
   default_node_pool {
-    name                         = join("", ["aksnp", var.node_pool_name])
-    node_count                   = var.default_node_pool_count
-    vm_size                      = var.default_node_pool_vm_size
-    zones                        = var.default_node_pool_availability_zones
-    os_disk_size_gb              = var.default_node_pool_os_disk_size_gb
-    os_disk_type                 = var.default_node_pool_os_disk_type
-    auto_scaling_enabled         = var.default_node_pool_enable_auto_scaling
-    vnet_subnet_id               = azurerm_subnet.aks_node_pool_subnet.id
-    max_count                    = var.default_node_pool_max_count
-    min_count                    = var.default_node_pool_min_count
-    max_pods                     = var.default_node_pool_max_pods
-    orchestrator_version         = var.default_node_pool_orchestrator_version
-    node_public_ip_enabled       = false
-    only_critical_addons_enabled = var.default_node_pool_only_critical_addons_enabled
+    name                          = join("", ["aksnp", var.node_pool_name])
+    node_count                    = var.default_node_pool_count
+    vm_size                       = var.default_node_pool_vm_size
+    zones                         = var.default_node_pool_availability_zones
+    os_disk_size_gb               = var.default_node_pool_os_disk_size_gb
+    os_disk_type                  = var.default_node_pool_os_disk_type
+    auto_scaling_enabled          = var.default_node_pool_enable_auto_scaling
+    vnet_subnet_id                = azurerm_subnet.aks_node_pool_subnet.id
+    max_count                     = var.default_node_pool_max_count
+    min_count                     = var.default_node_pool_min_count
+    max_pods                      = var.default_node_pool_max_pods
+    orchestrator_version          = var.default_node_pool_orchestrator_version
+    node_public_ip_enabled        = false
+    only_critical_addons_enabled  = var.default_node_pool_only_critical_addons_enabled
+    temporary_name_for_rotation   = var.default_node_pool_temporary_name_for_rotation
+    capacity_reservation_group_id = var.default_node_pool_capacity_reservation_group_id
 
     upgrade_settings {
       drain_timeout_in_minutes      = var.default_node_pool_drain_timeout_in_minutes
@@ -101,18 +107,23 @@ resource "azurerm_kubernetes_cluster" "aks_cluster" {
     azure_rbac_enabled     = var.aks_azure_rbac_enabled
   }
 
-  oms_agent {
-    log_analytics_workspace_id      = var.log_analytics_workspace_id
-    msi_auth_for_monitoring_enabled = var.msi_auth_for_monitoring_enabled
+  dynamic "oms_agent" {
+    for_each = var.enable_oms_agent ? [1] : []
+    content {
+      log_analytics_workspace_id      = var.log_analytics_workspace_id
+      msi_auth_for_monitoring_enabled = var.msi_auth_for_monitoring_enabled
+    }
   }
 
   network_profile {
-    network_plugin    = "azure"
-    network_policy    = "calico"
-    load_balancer_sku = "standard"
-    service_cidr      = var.service_cidr
-    dns_service_ip    = var.dns_service_ip
-    outbound_type     = "userDefinedRouting"
+    network_plugin      = var.network_plugin
+    network_plugin_mode = var.network_plugin_mode
+    network_policy      = var.network_plugin == "none" ? null : var.network_policy
+    load_balancer_sku   = "standard"
+    pod_cidr            = var.network_plugin == "none" ? null : var.pod_cidr
+    service_cidr        = var.service_cidr
+    dns_service_ip      = var.dns_service_ip
+    outbound_type       = "userDefinedRouting"
   }
 
   dynamic "key_vault_secrets_provider" {

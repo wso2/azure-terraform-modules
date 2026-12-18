@@ -116,3 +116,27 @@ variable "node_pool_upgrade_undrainable_node_behavior" {
   description = "Behavior for undrainable nodes during node pool upgrades"
   type        = string
 }
+
+variable "node_taints" {
+  description = "List of Kubernetes taints (e.g. [\"workload=platform:NoSchedule\"]) applied at node registration."
+  type        = list(string)
+  default     = []
+}
+
+variable "node_labels" {
+  description = "Map of Kubernetes labels applied at node registration."
+  type        = map(string)
+  default     = {}
+}
+
+variable "capacity_reservation_group_id" {
+  description = "Capacity Reservation Group this pool draws from. Null = on-demand."
+  type        = string
+  default     = null
+}
+
+variable "temporary_name_for_rotation" {
+  description = "Temporary pool name used when in-place rotating vm_size / zones. Must be <= 12 chars, unique, and unused in the cluster."
+  type        = string
+  default     = null
+}

@@ -16,7 +16,7 @@ resource "azurerm_public_ip" "firewall_public_ip" {
   resource_group_name = var.resource_group_name
   allocation_method   = "Static"
   sku                 = "Standard"
-  public_ip_prefix_id = var.public_ip_prefixes[each.key].public_ip_prefix_id
-  zones               = [1, 2, 3]
+  public_ip_prefix_id = each.value.public_ip_prefix_id
+  zones               = var.public_ip_zones
   tags                = var.tags
 }
