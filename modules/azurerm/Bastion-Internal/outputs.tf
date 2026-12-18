@@ -39,6 +39,17 @@ output "network_interface_id" {
   depends_on = [azurerm_network_interface.bastion_nic]
 }
 
+output "vm_private_ip_address" {
+  value      = azurerm_network_interface.bastion_nic.private_ip_address
+  depends_on = [azurerm_network_interface.bastion_nic]
+}
+
+output "vm_identity_principal_id" {
+  description = "System-assigned identity principal — grant Entra RBAC roles against this (e.g. VM runCommand, Key Vault Reader on bootstrap-KV)."
+  value       = azurerm_linux_virtual_machine.bastion_linux_virtual_machine.identity[0].principal_id
+  depends_on  = [azurerm_linux_virtual_machine.bastion_linux_virtual_machine]
+}
+
 output "storage_account_name" {
   depends_on = [azurerm_storage_account.storage_account]
   value      = azurerm_storage_account.storage_account.name
